@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KS1TEAM STORE - ADMIN</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ background:#070b08;color:white;
+ font-family:Arial,sans-serif;
+}
+.wrap{max-width:850px;margin:auto}
+h1{color:#39ff75}
+.panel{
+ background:#101913;border:1px solid #26372c;
+ border-radius:15px;padding:20px;margin:15px 0
+}
+input{
+ width:100%;padding:14px;margin:8px 0 15px;
+ border-radius:9px;border:1px solid #34473a;
+ background:#080f0a;color:white;font-size:15px
+}
+button{
+ padding:13px;border:0;border-radius:9px;
+ background:#39ff75;color:#041008;
+ font-weight:bold;cursor:pointer;margin:5px
+}
+.reject{background:#ff7777}
+.secondary{background:#26372c;color:white}
+.order{
+ border:1px solid #34473a;border-radius:12px;
+ padding:15px;margin:12px 0;overflow-wrap:anywhere
+}
+.hidden{display:none}
+.green{color:#39ff75}
+.red{color:#ff7777}
+.small{font-size:12px;color:#9aaca0;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" style="color:#9aaca0">← Kembali ke toko</a>
+<h1>KS1TEAM STORE ADMIN</h1>
+
+<div class="panel" id="loginPanel">
+<h2>LOGIN ADMIN</h2>
+
+<label>Email Admin</label>
+<input id="email" type="email" placeholder="Email Supabase">
+
+<label>Password</label>
+<input id="password" type="password" placeholder="Password Supabase">
+
+<button id="login">LOGIN SEKARANG</button>
+<p id="message" class="small"></p>
+</div>
+
+<div class="panel hidden" id="dashboard">
+<h2>DAFTAR PESANAN</h2>
+<button id="refresh" class="secondary">REFRESH</button>
+<button id="logout" class="reject">LOGOUT</button>
+<div id="orders">Memuat pesanan...</div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const URL="https://rnpulacejotgtcxpmaxd.supabase.co";
+const KEY="sb_publishable_JE1Xa_4HUrp2V2v6jM2ZvA_eFJxBav2";
+
+const db=window.supabase.createClient(URL,KEY);
+
+const $=id=>document.getElementById(id);
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ }[c]));
+}
+
+async function cekAdmin(){
+ const {data:{user},error:userError}=await db.auth.getUser();
+
+ if(userError||!user)return false;
+
+ const {data,error}=await db
+ .from("admin_users")
+ .select("user_id")
+ .eq("user_id",user.id)
+ .maybeSingle();
+
+ if(error||!data)return false;
+
+ $("loginPanel").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+
+ await muatPesanan();
+ return true;
+}
+
+async function muatPesanan(){
+ $("orders").textContent="Memuat pesanan...";
+
+ const {data,error}=await db
+ .from("orders")
+ .select("*")
+ .order("created_at",{ascending:false})
+ .limit(100);
+
+ if(error){
+  $("orders").textContent="Gagal: "+error.message;
+  return;
+ }
+
+ if(!data.length){
+  $("orders").textContent="Belum ada pesanan.";
+  return;
+ }
+
+ $("orders").innerHTML=data.map(o=>`
+ <div class="order">
+ <b>Kode:</b> ${escapeHTML(o.order_code)}<br>
+ <b>Nama:</b> ${escapeHTML(o.buyer_name)}<br>
+ <b>WhatsApp:</b> ${escapeHTML(o.buyer_whatsapp||"-")}<br>
+ <b>Produk:</b> ${escapeHTML(o.product_name)}<br>
+ <b>Harga:</b> Rp${Number(o.amount).toLocaleString("id-ID")}<br>
+ <b>Referensi:</b> ${escapeHTML(o.payment_proof||"-")}<br>
+ <b>Status:</b> ${escapeHTML(o.payment_status)}<br>
+
+ ${o.payment_status==="pending"?`
+ <button onclick="ubahStatus('${escapeHTML(o.id)}','approved')">
+ SETUJUI
+ </button>
+ <button class="reject" onclick="ubahStatus('${escapeHTML(o.id)}','rejected')">
+ TOLAK
+ </button>
+ `:""}
+ </div>
+ `).join("");
+}
+
+window.ubahStatus=async(id,status)=>{
+ if(!confirm("Pastikan pembayaran sudah dicek di riwayat transaksi. Lanjutkan?"))return;
+
+ const {error}=await db
+ .from("orders")
+ .update({payment_status:status})
+ .eq("id",id);
+
+ if(error){
+  alert("Gagal: "+error.message);
+ }else{
+  alert("Status pesanan berhasil diperbarui.");
+  await muatPesanan();
+ }
+};
+
+$("login").addEventListener("click",async()=>{
+ const btn=$("login");
+ btn.disabled=true;
+ btn.textContent="MEMERIKSA...";
+ $("message").textContent="Menghubungkan ke Supabase...";
+
+ try{
+  const {error}=await db.auth.signInWithPassword({
+   email:$("email").value.trim(),
+   password:$("password").value
+  });
+
+  if(error){
+   $("message").textContent="Login gagal: "+error.message;
+   return;
+  }
+
+  const berhasil=await cekAdmin();
+
+  if(!berhasil){
+   await db.auth.signOut();
+   $("message").textContent="Akun belum terdaftar sebagai admin.";
+  }
+
+ }catch(e){
+  $("message").textContent="Terjadi kesalahan: "+e.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="LOGIN SEKARANG";
+ }
+});
+
+$("refresh").onclick=muatPesanan;
+
+$("logout").onclick=async()=>{
+ await db.auth.signOut();
+ location.reload();
+};
+
+cekAdmin();
+</script>
+</body>
+</html>
