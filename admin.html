@@ -1,1 +1,152 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADMIN KS1TEAM STORE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070b08;color:white;font-family:Arial;padding:20px}
+.wrap{max-width:850px;margin:auto}
+h1{color:#39ff75}
+.panel{background:#101913;border:1px solid #26372c;border-radius:14px;padding:18px;margin:15px 0}
+input{width:100%;padding:13px;background:#080f0a;border:1px solid #34473a;border-radius:9px;color:white;margin:8px 0 14px}
+button{padding:12px;border:0;border-radius:9px;background:#39ff75;font-weight:bold;cursor:pointer;margin:5px}
+.reject{background:#ff7777}
+.secondary{background:#26372c;color:white}
+.hidden{display:none}
+.order{border:1px solid #34473a;padding:14px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+.small{font-size:12px;color:#9aaca0;line-height:1.6}
+.green{color:#39ff75}
+.red{color:#ff7777}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html" style="color:#9aaca0">← Kembali ke toko</a>
+<h1>KS1TEAM STORE — ADMIN</h1>
+
+<div class="panel" id="loginPanel">
+<h2>LOGIN ADMIN</h2>
+<label>Email Supabase</label>
+<input id="email" type="email" placeholder="Email admin">
+<label>Password</label>
+<input id="password" type="password" placeholder="Password admin">
+<button id="login">LOGIN</button>
+<p id="message" class="small">Masuk menggunakan akun admin Supabase yang sudah kamu daftarkan.</p>
+</div>
+
+<div class="panel hidden" id="dashboard">
+<h2>DAFTAR PESANAN</h2>
+<button id="refresh" class="secondary">MUAT ULANG</button>
+<button id="logout" class="reject">KELUAR</button>
+<div id="orders">Memuat...</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const URL="https://rnpulacejotgtcxpmaxd.supabase.co";
+const KEY="sb_publishable_JE1Xa_4HUrp2V2v6jM2ZvA_eFJxBav2";
+const db=window.supabase.createClient(URL,KEY);
+const $=id=>document.getElementById(id);
+
+function aman(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function cekAdmin(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return false;
+
+ const {data,error}=await db.from("admin_users")
+ .select("user_id").eq("user_id",user.id).maybeSingle();
+
+ if(error||!data)return false;
+
+ $("loginPanel").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+ await muatPesanan();
+ return true;
+}
+
+async function muatPesanan(){
+ $("orders").textContent="Memuat pesanan...";
+
+ const {data,error}=await db.from("orders")
+ .select("*").order("created_at",{ascending:false}).limit(100);
+
+ if(error){
+  $("orders").innerHTML='<p class="red">'+aman(error.message)+'</p>';
+  return;
+ }
+
+ if(!data.length){
+  $("orders").textContent="Belum ada pesanan.";
+  return;
+ }
+
+ $("orders").innerHTML=data.map(o=>`
+ <div class="order">
+ <b>Kode:</b> ${aman(o.order_code)}<br>
+ <b>Nama:</b> ${aman(o.buyer_name)}<br>
+ <b>WhatsApp pembeli:</b> ${aman(o.buyer_whatsapp||"-")}<br>
+ <b>Produk:</b> ${aman(o.product_name)}<br>
+ <b>Nominal:</b> Rp${Number(o.amount).toLocaleString("id-ID")}<br>
+ <b>Referensi transaksi:</b> ${aman(o.payment_proof||"-")}<br>
+ <b>Status:</b> ${aman(o.payment_status)}<br>
+ <b>Tanggal:</b> ${aman(o.created_at||"-")}<br>
+ ${o.payment_status==="pending"?`
+ <button onclick="ubahStatus('${aman(o.id)}','approved')">SETUJUI</button>
+ <button class="reject" onclick="ubahStatus('${aman(o.id)}','rejected')">TOLAK</button>
+ `:""}
+ </div>
+ `).join("");
+}
+
+window.ubahStatus=async(id,status)=>{
+ if(!confirm("Pastikan transaksi sudah dicek di riwayat DANA/QRIS. Ubah status menjadi "+status+"?"))return;
+
+ const {error}=await db.from("orders")
+ .update({payment_status:status}).eq("id",id);
+
+ if(error)alert("Gagal: "+error.message);
+ else{
+  alert("Status berhasil diperbarui.");
+  await muatPesanan();
+ }
+};
+
+$("login").onclick=async()=>{
+ $("message").textContent="Memeriksa login...";
+
+ const {error}=await db.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+
+ if(error){
+  $("message").textContent="Login gagal: "+error.message;
+  return;
+ }
+
+ if(!await cekAdmin()){
+  await db.auth.signOut();
+  $("message").textContent="Akun belum terdaftar sebagai admin.";
+ }
+};
+
+$("refresh").onclick=muatPesanan;
+$("logout").onclick=async()=>{
+ await db.auth.signOut();
+ location.reload();
+};
+
+cekAdmin();
+</script>
+</body>
+</html>
+
