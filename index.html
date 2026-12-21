@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,73 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07110b">
 <title>KS1TEAM STORE</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#070b08;color:#fff;
- font-family:Arial,sans-serif;
-}
+body{margin:0;background:#070b08;color:#fff;font-family:Arial,sans-serif}
 .container{max-width:900px;margin:auto;padding:22px}
-header{
- display:flex;justify-content:space-between;
- align-items:center;padding:15px 0;
-}
+header{padding:15px 0}
 .logo{color:#39ff75;font-size:23px;font-weight:900}
-.admin{color:#9aaca0;text-decoration:none;font-size:13px}
 .hero{text-align:center;padding:45px 10px}
 .hero h1{font-size:36px}
 .hero span{color:#39ff75}
 .hero p{color:#9aaca0;line-height:1.6}
-.panel{
- background:#101913;border:1px solid #26372c;
- padding:20px;border-radius:16px;margin:18px 0;
-}
-.products{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:12px;
-}
-.product{
- background:#142019;padding:16px;
- border:1px solid #26372c;border-radius:12px;
-}
+.panel{background:#101913;border:1px solid #26372c;padding:20px;border-radius:16px;margin:18px 0}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.product{background:#142019;padding:16px;border:1px solid #26372c;border-radius:12px}
 .product h3{font-size:14px}
 .price{color:#39ff75;font-size:22px;font-weight:bold}
 label{display:block;margin:14px 0 7px;color:#b9c9bd}
-input,select{
- width:100%;padding:13px;border-radius:9px;
- border:1px solid #34473a;background:#080f0a;
- color:white;font-size:15px;
-}
-button{
- width:100%;padding:14px;margin-top:16px;
- background:#39ff75;color:#041008;
- border:0;border-radius:10px;
- font-weight:bold;font-size:15px;
-}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #34473a;background:#080f0a;color:white;font-size:15px}
+button,.wa-button{display:block;width:100%;padding:14px;margin-top:16px;background:#39ff75;color:#041008;border:0;border-radius:10px;font-weight:bold;font-size:15px;text-align:center;text-decoration:none}
 button:disabled{opacity:.5}
 .note{font-size:12px;color:#9aaca0;line-height:1.6}
 .green{color:#39ff75}
 .hidden{display:none}
-.qris{
- display:block;width:100%;max-width:320px;
- margin:15px auto;background:white;padding:8px;
- border-radius:12px;
-}
+.qris{display:block;width:100%;max-width:320px;margin:15px auto;background:white;padding:8px;border-radius:12px}
+.wa-button{background:#25d366;color:#fff}
 footer{text-align:center;color:#718176;padding:25px}
-@media(max-width:450px){
- .products{grid-template-columns:1fr}
- .hero h1{font-size:29px}
-}
+@media(max-width:450px){.products{grid-template-columns:1fr}.hero h1{font-size:29px}}
 </style>
 </head>
-
 <body>
 <div class="container">
 
 <header>
  <div class="logo">KS1TEAM STORE</div>
- <a class="admin" href="admin.html">ADMIN</a>
 </header>
 
 <section class="hero">
@@ -85,22 +50,10 @@ footer{text-align:center;color:#718176;padding:25px}
 <section class="panel">
  <h2>🔥 DAFTAR PRODUK</h2>
  <div class="products">
-  <div class="product">
-   <h3>XIT DRAG HS 70%</h3>
-   <div class="price">Rp3.000</div>
-  </div>
-  <div class="product">
-   <h3>XIT DRAG HS 80%</h3>
-   <div class="price">Rp5.000</div>
-  </div>
-  <div class="product">
-   <h3>XIT DRAG HS 90%</h3>
-   <div class="price">Rp8.000</div>
-  </div>
-  <div class="product">
-   <h3>XIT DRAG HS 100%</h3>
-   <div class="price">Rp10.000</div>
-  </div>
+  <div class="product"><h3>XIT DRAG HS 70%</h3><div class="price">Rp3.000</div></div>
+  <div class="product"><h3>XIT DRAG HS 80%</h3><div class="price">Rp5.000</div></div>
+  <div class="product"><h3>XIT DRAG HS 90%</h3><div class="price">Rp8.000</div></div>
+  <div class="product"><h3>XIT DRAG HS 100%</h3><div class="price">Rp10.000</div></div>
  </div>
 </section>
 
@@ -141,25 +94,20 @@ footer{text-align:center;color:#718176;padding:25px}
  <label>Nomor referensi transaksi</label>
  <input id="bukti" placeholder="Masukkan ID transaksi">
 
- <button id="kirim" onclick="kirimPesanan()">
- SAYA SUDAH BAYAR
- </button>
+ <button id="kirim" onclick="kirimPesanan()">SAYA SUDAH BAYAR</button>
 
  <p id="hasil" class="note"></p>
+
+ <a id="waAdmin" class="wa-button hidden" target="_blank" rel="noopener">
+ HUBUNGI ADMIN VIA WHATSAPP
+ </a>
 </section>
 
 <footer>© 2026 KS1TEAM STORE</footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://rnpulacejotgtcxpmaxd.supabase.co";
-const SUPABASE_KEY="sb_publishable_JE1Xa_4HUrp2V2v6jM2ZvA_eFJxBav2";
-
-const db=window.supabase.createClient(
- SUPABASE_URL,SUPABASE_KEY
-);
-
+const NOMOR_ADMIN="6285794061521";
 let pesanan=null;
 
 function lanjut(){
@@ -183,7 +131,8 @@ function lanjut(){
   nama:nama,
   wa:wa.replace(/\D/g,""),
   produk:namaProduk,
-  harga:Number(harga)
+  harga:Number(harga),
+  kode:"KS1-"+Date.now().toString().slice(-8)
  };
 
  document.getElementById("detail").textContent=
@@ -193,7 +142,7 @@ function lanjut(){
  document.getElementById("bayar").scrollIntoView({behavior:"smooth"});
 }
 
-async function kirimPesanan(){
+function kirimPesanan(){
  if(!pesanan)return;
 
  const bukti=document.getElementById("bukti").value.trim();
@@ -202,37 +151,33 @@ async function kirimPesanan(){
   return;
  }
 
- const tombol=document.getElementById("kirim");
- tombol.disabled=true;
- tombol.textContent="MENGIRIM...";
+ const pesan=
+ "HALO KS1TEAM STORE, SAYA SUDAH BAYAR.%0A"+
+ "━━━━━━━━━━━━━━%0A"+
+ "Kode: "+pesanan.kode+"%0A"+
+ "Nama: "+encodeURIComponent(pesanan.nama)+"%0A"+
+ "WhatsApp: "+pesanan.wa+"%0A"+
+ "Produk: "+encodeURIComponent(pesanan.produk)+"%0A"+
+ "Harga: Rp"+pesanan.harga.toLocaleString("id-ID")+"%0A"+
+ "Referensi transaksi: "+encodeURIComponent(bukti)+"%0A"+
+ "━━━━━━━━━━━━━━%0A"+
+ "Mohon cek pembayaran saya. Terima kasih.";
 
- const kode="KS1-"+Date.now().toString().slice(-8);
-
- const {error}=await db.from("orders").insert({
-  order_code:kode,
-  buyer_name:pesanan.nama,
-  buyer_whatsapp:pesanan.wa,
-  product_name:pesanan.produk,
-  amount:pesanan.harga,
-  payment_status:"pending",
-  payment_proof:bukti
- });
-
- if(error){
-  document.getElementById("hasil").textContent=
-  "Gagal: "+error.message;
-  tombol.disabled=false;
-  tombol.textContent="COBA LAGI";
-  return;
- }
+ const link="https://wa.me/"+NOMOR_ADMIN+"?text="+pesan;
 
  document.getElementById("hasil").innerHTML=
- '<span class="green">PESANAN BERHASIL DIKIRIM!</span><br>'+
- 'Kode pesanan: '+kode+'<br>'+
- 'Status: MENUNGGU VERIFIKASI ADMIN.';
+ '<span class="green">PESANAN SIAP DIKONFIRMASI!</span><br>'+
+ 'Kode pesanan: '+pesanan.kode+
+ '<br>Silakan kirim pesan WhatsApp untuk konfirmasi.';
 
- tombol.textContent="PESANAN TERKIRIM";
- document.getElementById("bukti").disabled=true;
+ const tombol=document.getElementById("waAdmin");
+ tombol.href=link;
+ tombol.classList.remove("hidden");
+
+ document.getElementById("kirim").disabled=true;
+ document.getElementById("kirim").textContent="PESANAN DIBUAT";
+
+ tombol.scrollIntoView({behavior:"smooth"});
 }
 </script>
 </body>
